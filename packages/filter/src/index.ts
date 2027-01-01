@@ -75,6 +75,10 @@ export type Predicate<T, C = undefined> = (item: T, ctx: C) => boolean;
 const OPS = ['>=', '<=', '!=', '==', '!~', '~', '>', '<'] as const;
 type Op = (typeof OPS)[number];
 const NEGATIVE = new Set<Op>(['!=', '!~']);
+const CONTAINS = new Set<Op>(['~', '!~']);
+const ORDER = new Set<Op>(['>', '<', '>=', '<=']);
+/** What has a meaning of its own, and is a value or a search word only in quotes. */
+const SIGNS = new Set<string>([...OPS, '=', '(', ')', '[', ']', '!', '&&', '||', 'and', 'or', 'not']);
 
 interface Token { v: string; quoted?: boolean }
 
@@ -96,8 +100,9 @@ export function tokenize(text: string): Token[] {
     // listed at all: excluding it from the bare-word class without adding it here
     // made the `!` spelling of NOT unmatchable. `[` and `]` are excluded from the
     // bare-word class the same way `(` and `)` already are, for the bracket
-    // predicate form `name[sub op val]`.
-    const re = /\s*("([^"]*)"|'([^']*)'|>=|<=|!=|==|!~|~|>|<|!|\(|\)|\[|\]|[^\s()[\]<>=!~]+)/g;
+    // predicate form `name[sub op val]`. A single `=` is no operator, but it has
+    // to come out as a token: what is skipped here can never be reported.
+    const re = /\s*("([^"]*)"|'([^']*)'|>=|<=|!=|==|!~|~|>|<|!|=|\(|\)|\[|\]|[^\s()[\]<>=!~]+)/g;
     const out: Token[] = [];
     let m: RegExpExecArray | null;
     while ((m = re.exec(text)) !== null) {
@@ -163,6 +168,26 @@ export function compile<T, C = undefined>(
     const eat = (): Token | undefined => tokens[i++];
     const isWord = (t: Token | null, w: string): boolean =>
         !!t && !t.quoted && t.v.toLowerCase() === w;
+    const isSign = (t: Token): boolean => !t.quoted && SIGNS.has(t.v.toLowerCase());
+
+    // A closed quote never leaves its quote character at the start of a word.
+    const open = tokens.find((t) => !t.quoted && /^["']/.test(t.v));
+    if (open) throw new FilterError(`missing closing quote: ${open.v}`);
+
+    /**
+     * The value after an operator, in lower case. Everything that could never
+     * match is an error here: an empty result would look like an answer.
+     */
+    function eatValue(op: Op, name: string, numeric: boolean): string {
+        const t = eat();
+        if (!t) throw new FilterError(`missing value after ${op}`);
+        if (isSign(t)) throw new FilterError(`missing value after ${op}; to look for ${t.v} itself, write "${t.v}"`);
+        if (ORDER.has(op) && !numeric) throw new FilterError(`${name} is text, and ${op} compares numbers`);
+        if (numeric && !CONTAINS.has(op) && Number.isNaN(asNumber(t.v))) {
+            throw new FilterError(`${name} is a number, and "${t.v}" is not`);
+        }
+        return t.v.toLowerCase();
+    }
 
     function parseOr(): Predicate<T, C> {
         let left = parseAnd();
@@ -202,9 +227,11 @@ export function compile<T, C = undefined>(
         if (!t.quoted && t.v === '(') {
             const inner = parseOr();
             const close = eat();
-            if (!close || close.v !== ')') throw new FilterError('missing )');
+            if (!close || close.quoted || close.v !== ')') throw new FilterError('missing )');
             return inner;
         }
+        if (isSign(t)) throw new FilterError(`unexpected: ${t.v}; to look for it, write "${t.v}"`);
+        if (isWord(peek(), '=')) throw new FilterError(`write == to compare, e.g. ${t.v} == x`);
 
         // Looked up among the vocabulary's own names only, so that a word such
         // as `constructor` stays a word.
@@ -241,10 +268,8 @@ export function compile<T, C = undefined>(
 
         if (op) {
             if (field === undefined) throw new FilterError(`unknown field: ${t.v}`);
-            const valueTok = eat();
-            if (!valueTok) throw new FilterError(`missing value after ${op}`);
-            const value = valueTok.v.toLowerCase();
             const numeric = isNumeric(spec.numeric, field);
+            const value = eatValue(op, field, numeric);
             const negative = NEGATIVE.has(op);
             const matches = (raw: string): boolean => applyOp(op, raw, value, numeric);
 
@@ -273,14 +298,13 @@ export function compile<T, C = undefined>(
         const subfield = namesOf(ps.subfields, 'the subfields').get(subTok.v.toLowerCase());
         if (subfield === undefined) throw new FilterError(`unknown subfield: ${subTok.v}`);
         const opTok = peek();
+        if (isWord(opTok, '=')) throw new FilterError(`write == to compare, e.g. ${subTok.v} == x`);
         if (!opTok || opTok.quoted || !(OPS as readonly string[]).includes(opTok.v)) {
             throw new FilterError(`expected operator after ${subTok.v}`);
         }
         const op = eat()!.v as Op;
-        const valueTok = eat();
-        if (!valueTok) throw new FilterError(`missing value after ${op}`);
-        const value = valueTok.v.toLowerCase();
         const numeric = isNumeric(ps.numeric, subfield);
+        const value = eatValue(op, subfield, numeric);
         const negative = NEGATIVE.has(op);
         return (obj) => {
             const positive = applyOp(op, obj[subfield] ?? '', value, numeric);

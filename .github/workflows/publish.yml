@@ -1,0 +1,44 @@
+name: Publish
+
+# A tag such as filter-v0.2.0-alpha.2 publishes that one package: to GitHub Packages, and as a file of a GitHub
+# release, which can be installed without signing in.
+on:
+  push:
+    tags: ["*-v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: "@cpmf"
+      - run: npm ci
+      - run: npm run check
+      - name: Publish the package the tag names
+        env:
+          TAG: ${{ github.ref_name }}
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          name="${TAG%%-v*}"
+          version="${TAG#*-v}"
+          cd "packages/$name"
+          test "$version" = "$(node -p 'require("./package.json").version')" || { echo "The tag and package.json name different versions."; exit 1; }
+          channel=latest
+          extra=()
+          case "$version" in *-*) channel=alpha; extra=(--prerelease) ;; esac
+          npm pack
+          file="$(ls ./*.tgz)"
+          sha256sum "$file" > SHA256SUMS
+          npm publish "$file" --tag "$channel"
+          gh release create "$TAG" "$file" SHA256SUMS --verify-tag --title "@cpmf/$name $version" \
+            --notes "Install without signing in: npm install https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$(basename "$file")" "${extra[@]}"

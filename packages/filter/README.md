@@ -24,6 +24,8 @@ annotation[name == TODO && value ~ later]
 
 **Numbers.** An empty value is no number: it is not equal to 0, and neither smaller nor larger than anything.
 
+**Mistakes.** What could never match is an error with an explanation, not an empty result: a single `=`, a quote that is not closed, `>` on a text field, a word compared with a number field, a missing value. To look for a sign or for the words `and`, `or`, `not`, put them in quotes.
+
 ## Use
 
 ```ts

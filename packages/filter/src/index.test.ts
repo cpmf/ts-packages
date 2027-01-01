@@ -89,7 +89,7 @@ describe('names and empty values', () => {
         for (const text of ['sizeKb == 0', 'sizeKb < 5', 'sizeKb >= 0', 'sizeKb <= 0']) expect(found(text, empty), text).toBe(false);
         expect(found('sizeKb != 0', empty)).toBe(true);
         expect(found('sizeKb == 0', item({ size: '0' }))).toBe(true);
-        expect(found('sizeKb == ""', item({ size: '0' }))).toBe(false);
+        expect(() => compile('sizeKb == ""', items)).toThrow(/is a number/);
     });
 
     it('a word that every object knows is a plain word', () => {
@@ -263,6 +263,45 @@ describe('errors', () => {
         expect(() => compile('kind ==', spec)).toThrow(/missing value/);
         expect(() => compile('(kind == Click', spec)).toThrow(/missing \)/);
         expect(() => compile('kind == Click)', spec)).toThrow(/unexpected/);
+    });
+
+    // Each of these was once accepted and gave a wrong or an empty result.
+    it('a single = is a mistake, not nothing', () => {
+        for (const text of ['kind =', 'kind = Click', 'kind=Click', 'annotation[name = a]']) {
+            expect(() => compile(text, spec), text).toThrow(/write == to compare/);
+        }
+        expect(() => compile('kind == a = b', spec)).toThrow(/unexpected: =/);
+        expect(match('name ~ "a=b"', node({ name: 'a=b' }))).toBe(true);
+    });
+
+    it('reports a quote that is not closed', () => {
+        for (const text of ['kind == "Click', "kind == 'Click", 'kind == "Click and line > 5', '"two words', 'kind == "']) {
+            expect(() => compile(text, spec), text).toThrow(/missing closing quote/);
+        }
+        expect(match("don't", node({ name: "I don't" }))).toBe(true);
+        expect(match('name ~ "it\'s"', node({ name: "it's" }))).toBe(true);
+    });
+
+    it('reports a comparison that can never match', () => {
+        for (const op of ['>', '<', '>=', '<=']) {
+            expect(() => compile(`kind ${op} 5`, spec)).toThrow(/kind is text/);
+            expect(() => compile(`annotation[value ${op} 5]`, spec)).toThrow(/value is text/);
+            expect(() => compile(`line ${op} abc`, spec)).toThrow(/line is a number, and "abc" is not/);
+        }
+        expect(() => compile('line == abc', spec)).toThrow(/is a number/);
+        expect(match('line ~ 1', node({ line: 10 }))).toBe(true);
+        expect(match('line >= -5.5', node({ line: 10 }))).toBe(true);
+    });
+
+    it('a sign or a word of the language is a value only in quotes', () => {
+        for (const sign of [')', '(', ']', '==', '!', 'and', 'OR', 'not', '&&', '||']) {
+            expect(() => compile(`kind == ${sign}`, spec), sign).toThrow(/missing value after ==/);
+            expect(match(`kind == "${sign}"`, node({ kind: sign })), sign).toBe(true);
+        }
+        for (const text of ['and', '== Click', ')', 'kind == Click and or line > 5']) {
+            expect(() => compile(text, spec), text).toThrow(/unexpected/);
+        }
+        expect(() => compile('(kind == Click ")"', spec)).toThrow(/missing \)/);
     });
 
     it('tryCompile reports instead of throwing, for a filter box', () => {

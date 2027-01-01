@@ -1,4 +1,4 @@
-# cpmf-packages
+# ts-packages
 
 Small TypeScript packages without dependencies. Each has its own version and can be used alone.
 
@@ -7,7 +7,8 @@ Small TypeScript packages without dependencies. Each has its own version and can
 | [@cpmf/filter](packages/filter/README.md) | A filter language such as `kind == Screen and name ~ login`, for records of any kind |
 | [@cpmf/annotations](packages/annotations/README.md) | Finds `@name value` lines in free text |
 
-They are not on npm yet.
+Test versions are attached to the [releases](https://github.com/cpmf/ts-packages/releases) and can be installed from there
+without signing in. They are also in GitHub Packages, which asks for a GitHub token. They are not on npm yet.
 
 ## Work on them
 
@@ -20,6 +21,6 @@ npm run check
 `require`, and a plain script for pages without a module loader.
 
 Raise the version of a package with every change that is published. A tag carries the name of the package:
-`filter-v0.2.0-alpha.1`.
+`filter-v0.2.0-alpha.2`. Pushing the tag publishes the package.
 
 Licence: Apache-2.0
