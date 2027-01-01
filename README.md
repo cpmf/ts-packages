@@ -8,7 +8,7 @@ Small TypeScript packages without dependencies. Each has its own version and can
 | [@cpmf/annotations](packages/annotations/README.md) | Finds `@name value` lines in free text |
 
 Test versions are attached to the [releases](https://github.com/cpmf/ts-packages/releases) and can be installed from there
-without signing in. They are also in GitHub Packages, which asks for a GitHub token. They are not on npm yet.
+without signing in: `npm install --allow-remote=root <address of the .tgz file>`. They are also in GitHub Packages, which asks for a GitHub token. They are not on npm yet.
 
 ## Work on them
 

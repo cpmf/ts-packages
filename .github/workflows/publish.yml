@@ -41,4 +41,4 @@ jobs:
           sha256sum "$file" > SHA256SUMS
           npm publish "$file" --tag "$channel"
           gh release create "$TAG" "$file" SHA256SUMS --verify-tag --title "@cpmf/$name $version" \
-            --notes "Install without signing in: npm install https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$(basename "$file")" "${extra[@]}"
+            --notes "Install without signing in: npm install --allow-remote=root https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$(basename "$file")" "${extra[@]}"
