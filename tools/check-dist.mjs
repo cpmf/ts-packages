@@ -23,6 +23,13 @@ const checks = {
         assert.equal(read.prose, 'Text.');
         assert.equal(api.annotationValue(read, 'owner'), 'Finance');
     },
+    gift(api) {
+        const { questions, errors } = api.parseGift('Which? {=a#Yes. ~b}\n\nEssay {}');
+        assert.equal(questions.length, 1);
+        assert.equal(errors[0].line, 3);
+        const { right, feedback } = api.judge(questions[0], 0);
+        assert.deepEqual([right, feedback], [true, 'Yes.']);
+    },
 };
 
 for (const [name, check] of Object.entries(checks)) {

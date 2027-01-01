@@ -6,6 +6,7 @@ Small TypeScript packages without dependencies. Each has its own version and can
 |---|---|
 | [@cpmf/filter](packages/filter/README.md) | A filter language such as `kind == Screen and name ~ login`, for records of any kind |
 | [@cpmf/annotations](packages/annotations/README.md) | Finds `@name value` lines in free text |
+| [@cpmf/gift](packages/gift/README.md) | Reads quiz questions in the text format GIFT, and judges answers |
 
 Test versions are attached to the [releases](https://github.com/cpmf/ts-packages/releases) and can be installed from there
 without signing in: `npm install --allow-remote=root <address of the .tgz file>`. They are also in GitHub Packages, which asks for a GitHub token. They are not on npm yet.

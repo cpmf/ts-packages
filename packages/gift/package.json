@@ -1,0 +1,23 @@
+{
+  "name": "@cpmf/gift",
+  "version": "0.1.0-alpha.1",
+  "description": "Reads quiz questions in the text format GIFT into plain data, and judges answers.",
+  "license": "Apache-2.0",
+  "author": "cprima",
+  "repository": { "type": "git", "url": "git+https://github.com/cpmf/ts-packages.git", "directory": "packages/gift" },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+    },
+    "./global": "./dist/gift.global.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "publishConfig": { "access": "public" }
+}
