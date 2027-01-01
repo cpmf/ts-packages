@@ -1,6 +1,6 @@
 {
   "name": "@cpmf/filter",
-  "version": "0.2.0-alpha.2",
+  "version": "0.1.1-alpha.1",
   "description": "Display-filter style language, generic over the records it filters. Parser here, vocabulary supplied by the caller.",
   "license": "Apache-2.0",
   "author": "cprima",

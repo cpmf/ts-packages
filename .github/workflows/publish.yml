@@ -1,6 +1,6 @@
 name: Publish
 
-# A tag such as filter-v0.2.0-alpha.2 publishes that one package: to GitHub Packages, and as a file of a GitHub
+# A tag such as filter-v0.1.1-alpha.1 publishes that one package: to GitHub Packages, and as a file of a GitHub
 # release, which can be installed without signing in.
 on:
   push:

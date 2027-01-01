@@ -22,6 +22,6 @@ npm run check
 `require`, and a plain script for pages without a module loader.
 
 Raise the version of a package with every change that is published. A tag carries the name of the package:
-`filter-v0.2.0-alpha.2`. Pushing the tag publishes the package.
+`filter-v0.1.1-alpha.1`. Pushing the tag publishes the package.
 
 Licence: Apache-2.0
