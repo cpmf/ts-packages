@@ -1,0 +1,23 @@
+{
+  "name": "@cpmf/annotations",
+  "version": "0.2.0-alpha.1",
+  "description": "Recognise and preserve @name value annotations in free text. Assigns no meaning to annotation names.",
+  "license": "Apache-2.0",
+  "author": "cprima",
+  "repository": { "type": "git", "url": "git+https://github.com/cprima-forge/cpmf-packages.git", "directory": "packages/annotations" },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+    },
+    "./global": "./dist/annotations.global.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "publishConfig": { "access": "public" }
+}

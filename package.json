@@ -1,0 +1,20 @@
+{
+  "name": "cpmf-packages",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "cprima",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node tools/build.mjs",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build && node tools/check-dist.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
